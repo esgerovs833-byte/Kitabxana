@@ -1,0 +1,364 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-wave-green: #059669;
+  --color-wave-green-hover: #047857;
+  --color-wave-mint: #34D399;
+  --color-wave-teal: #0D9488;
+  --color-wave-dark: #171923;
+  --color-wave-canvas: #F4F5F7;
+  --color-wave-surface: #FFFFFF;
+  --color-wave-border: #E4E7EC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F4F5F7;
+    color: #161922;
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0E1015;
+    color: #F3F5F9;
+  }
+
+  html.dark body {
+    background-color: #0E1015;
+    color: #F3F5F9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .font-editorial {
+    font-family: var(--font-sans);
+  }
+
+  .font-literary {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Unified surface & wavy green utilities */
+.wave-green-gradient {
+  background-image: linear-gradient(135deg, #065F46 0%, #059669 45%, #10B981 78%, #0D9488 100%);
+}
+
+.wave-green-btn {
+  background-image: linear-gradient(135deg, #047857 0%, #059669 55%, #0D9488 100%);
+}
+
+.wave-green-btn:hover {
+  background-image: linear-gradient(135deg, #065F46 0%, #047857 55%, #0F766E 100%);
+}
+
+.parchment-surface {
+  background-color: #F4F5F7;
+  color: #161922;
+}
+
+.parchment-light {
+  background-color: #FFFFFF;
+  color: #161922;
+}
+
+html.dark .parchment-surface {
+  background-color: #0E1015;
+  color: #F3F5F9;
+}
+
+html.dark .parchment-light {
+  background-color: #171A22;
+  color: #F3F5F9;
+}
+
+/* Cohesive light-mode bridge for secondary catalog & archive views */
+html:not(.dark) .bg-\[\#FAF6ED\] {
+  background-color: #FFFFFF;
+}
+
+html:not(.dark) .bg-\[\#FAF6ED\]\/92 {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html:not(.dark) .bg-\[\#F3EBDD\] {
+  background-color: #F4F5F7;
+}
+
+html:not(.dark) .bg-\[\#E8DDC8\],
+html:not(.dark) .bg-\[\#E8DDC8\]\/55,
+html:not(.dark) .bg-\[\#E8DDC8\]\/70 {
+  background-color: #ECEEF2;
+}
+
+html:not(.dark) .hover\:bg-\[\#E8DDC8\]:hover {
+  background-color: #E4E7EC;
+}
+
+html:not(.dark) .hover\:bg-\[\#F3EBDD\]:hover,
+html:not(.dark) .hover\:bg-\[\#FAF6ED\]:hover {
+  background-color: #F8F9FB;
+}
+
+html:not(.dark) .bg-\[\#303C2B\],
+html:not(.dark) .bg-\[\#48583B\],
+html:not(.dark) .hover\:bg-\[\#303C2B\]:hover,
+html:not(.dark) .hover\:bg-\[\#48583B\]:hover {
+  background-color: #112A24;
+}
+
+html:not(.dark) .bg-\[\#702D3D\],
+html:not(.dark) .hover\:bg-\[\#702D3D\]:hover {
+  background-color: #059669;
+}
+
+html:not(.dark) .bg-\[\#51202D\],
+html:not(.dark) .hover\:bg-\[\#51202D\]:hover {
+  background-color: #047857;
+}
+
+html:not(.dark) .bg-\[\#B69A65\] {
+  background-color: #059669;
+  color: #FFFFFF;
+}
+
+html:not(.dark) .text-\[\#29271F\] {
+  color: #161922;
+}
+
+html:not(.dark) .text-\[\#29271F\]\/90 {
+  color: rgba(22, 25, 34, 0.88);
+}
+
+html:not(.dark) .text-\[\#777264\] {
+  color: #646B7A;
+}
+
+html:not(.dark) .placeholder-\[\#777264\]::placeholder {
+  color: #8C93A3;
+}
+
+html:not(.dark) .text-\[\#702D3D\],
+html:not(.dark) .hover\:text-\[\#702D3D\]:hover {
+  color: #047857;
+}
+
+html:not(.dark) .text-\[\#48583B\],
+html:not(.dark) .text-\[\#303C2B\],
+html:not(.dark) .hover\:text-\[\#48583B\]:hover {
+  color: #064E3B;
+}
+
+html:not(.dark) .text-\[\#B69A65\] {
+  color: #059669;
+}
+
+html:not(.dark) .border-\[\#E8DDC8\],
+html:not(.dark) .border-\[\#F3EBDD\] {
+  border-color: #E4E7EC;
+}
+
+html:not(.dark) .border-\[\#B69A65\],
+html:not(.dark) .border-\[\#B69A65\]\/35,
+html:not(.dark) .border-\[\#B69A65\]\/40,
+html:not(.dark) .border-\[\#B69A65\]\/45,
+html:not(.dark) .border-\[\#B69A65\]\/50,
+html:not(.dark) .border-\[\#B69A65\]\/55,
+html:not(.dark) .border-\[\#B69A65\]\/60,
+html:not(.dark) .border-\[\#B69A65\]\/70 {
+  border-color: #DCE0E8;
+}
+
+html:not(.dark) .border-\[\#702D3D\],
+html:not(.dark) .hover\:border-\[\#702D3D\]:hover {
+  border-color: #059669;
+}
+
+html:not(.dark) .border-\[\#48583B\],
+html:not(.dark) .border-\[\#303C2B\] {
+  border-color: #064E3B;
+}
+
+html:not(.dark) .divide-\[\#E8DDC8\] > :not(:last-child) {
+  border-color: #E4E7EC;
+}
+
+/* Dark mode semantic pairing across all views */
+html.dark .bg-\[\#FAF6ED\] {
+  background-color: #171A22;
+}
+
+html.dark .bg-\[\#FAF6ED\]\/92 {
+  background-color: rgba(23, 26, 34, 0.94);
+}
+
+html.dark .bg-\[\#F3EBDD\] {
+  background-color: #0E1015;
+}
+
+html.dark .bg-\[\#E8DDC8\],
+html.dark .bg-\[\#E8DDC8\]\/55,
+html.dark .bg-\[\#E8DDC8\]\/70 {
+  background-color: #1E222D;
+}
+
+html.dark .hover\:bg-\[\#E8DDC8\]:hover {
+  background-color: #252A38;
+}
+
+html.dark .hover\:bg-\[\#F3EBDD\]:hover,
+html.dark .hover\:bg-\[\#FAF6ED\]:hover {
+  background-color: #1F2430;
+}
+
+html.dark .bg-\[\#303C2B\],
+html.dark .bg-\[\#48583B\],
+html.dark .hover\:bg-\[\#303C2B\]:hover,
+html.dark .hover\:bg-\[\#48583B\]:hover {
+  background-color: #222634;
+}
+
+html.dark .bg-\[\#702D3D\],
+html.dark .hover\:bg-\[\#702D3D\]:hover {
+  background-color: #059669;
+}
+
+html.dark .bg-\[\#51202D\],
+html.dark .hover\:bg-\[\#51202D\]:hover {
+  background-color: #047857;
+}
+
+html.dark .text-\[\#29271F\] {
+  color: #F3F5F9;
+}
+
+html.dark .text-\[\#29271F\]\/90 {
+  color: rgba(243, 245, 249, 0.9);
+}
+
+html.dark .text-\[\#777264\] {
+  color: #9BA3B4;
+}
+
+html.dark .placeholder-\[\#777264\]::placeholder {
+  color: #7D8596;
+}
+
+html.dark .text-\[\#702D3D\],
+html.dark .hover\:text-\[\#702D3D\]:hover,
+html.dark .text-\[\#B69A65\] {
+  color: #34D399;
+}
+
+html.dark .text-\[\#48583B\],
+html.dark .text-\[\#303C2B\],
+html.dark .hover\:text-\[\#48583B\]:hover {
+  color: #E2E6F0;
+}
+
+html.dark .border-\[\#E8DDC8\],
+html.dark .border-\[\#F3EBDD\],
+html.dark .border-\[\#B69A65\],
+html.dark .border-\[\#B69A65\]\/40,
+html.dark .border-\[\#B69A65\]\/50,
+html.dark .border-\[\#B69A65\]\/60 {
+  border-color: #262B38;
+}
+
+html.dark .divide-\[\#E8DDC8\] > :not(:last-child) {
+  border-color: #262B38;
+}
+
+/* Smooth page transitions */
+@keyframes pageTurnEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-turn-enter {
+  animation: pageTurnEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Book opening loader animations */
+@keyframes coverOpenLeft {
+  0%, 15% {
+    transform: perspective(600px) rotateY(0deg);
+  }
+  55%, 100% {
+    transform: perspective(600px) rotateY(-150deg);
+  }
+}
+
+@keyframes pageFlipGentle {
+  0%, 25% {
+    transform: perspective(600px) rotateY(0deg);
+    opacity: 0.7;
+  }
+  65%, 100% {
+    transform: perspective(600px) rotateY(-135deg);
+    opacity: 1;
+  }
+}
+
+@keyframes emblemReveal {
+  0%, 40% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kitab-cover-left {
+  transform-origin: left center;
+  animation: coverOpenLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+.kitab-page-turn {
+  transform-origin: left center;
+  animation: pageFlipGentle 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+.kitab-emblem-fade {
+  animation: emblemReveal 0.8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .page-turn-enter,
+  .kitab-cover-left,
+  .kitab-page-turn,
+  .kitab-emblem-fade {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

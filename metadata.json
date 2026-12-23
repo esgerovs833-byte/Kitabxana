@@ -1,0 +1,6 @@
+{
+  "name": "KitabOra",
+  "description": "Klassik Azərbaycan və dünya ədəbiyyatına həsr olunmuş zərif onlayn kitab mağazası — Hər səhifədə yeni bir dünya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

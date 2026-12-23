@@ -1,0 +1,343 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'esgerovs833@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll(['id', 'slug', 'title', 'authorId', 'authorName', 'publisherId', 'publisherName', 'genreId', 'genreName', 'literatureType', 'isbn', 'publicationYear', 'pages', 'language', 'description', 'price', 'stock'])
+        && data.keys().hasOnly(['id', 'slug', 'title', 'authorId', 'authorName', 'publisherId', 'publisherName', 'genreId', 'genreName', 'categoryId', 'categoryName', 'literatureType', 'isbn', 'publicationYear', 'pages', 'language', 'description', 'price', 'discountPercent', 'stock', 'coverUrl', 'bindingColor', 'isNewRelease', 'isBestseller', 'rating', 'likesCount', 'createdAt'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 180
+        && isValidId(data.publisherId)
+        && data.publisherName is string && data.publisherName.size() >= 1 && data.publisherName.size() <= 180
+        && isValidId(data.genreId)
+        && data.genreName is string && data.genreName.size() >= 1 && data.genreName.size() <= 120
+        && data.literatureType in ['Azərbaycan ədəbiyyatı', 'Dünya ədəbiyyatı']
+        && data.isbn is string && data.isbn.size() >= 5 && data.isbn.size() <= 32
+        && data.publicationYear is number && data.publicationYear >= 1000 && data.publicationYear <= 2100
+        && data.pages is number && data.pages >= 1 && data.pages <= 10000
+        && data.language is string && data.language.size() >= 1 && data.language.size() <= 64
+        && data.description is string && data.description.size() <= 4000
+        && data.price is number && data.price >= 0 && data.price <= 50000
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && (!('discountPercent' in data) || (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 95))
+        && (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 1000))
+        && (!('categoryId' in data) || (data.categoryId is string && data.categoryId.size() <= 128))
+        && (!('categoryName' in data) || (data.categoryName is string && data.categoryName.size() <= 120))
+        && (!('bindingColor' in data) || (data.bindingColor is string && data.bindingColor.size() <= 32))
+        && (!('isNewRelease' in data) || data.isNewRelease is bool)
+        && (!('isBestseller' in data) || data.isBestseller is bool)
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('likesCount' in data) || (data.likesCount is number && data.likesCount >= 0))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidAuthor(data) {
+      return data.keys().hasAll(['id', 'slug', 'fullName', 'nationality', 'origin', 'era', 'shortBio', 'detailedBio'])
+        && data.keys().hasOnly(['id', 'slug', 'fullName', 'nationality', 'origin', 'era', 'birthYear', 'deathYear', 'shortBio', 'detailedBio', 'literaryCareer', 'achievements', 'literaryStyle', 'famousWorks', 'portraitUrl', 'isPopular'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 180
+        && data.nationality is string && data.nationality.size() >= 1 && data.nationality.size() <= 120
+        && data.origin in ['azerbaijani', 'foreign']
+        && data.era in ['classic', 'modern']
+        && data.shortBio is string && data.shortBio.size() <= 600
+        && data.detailedBio is string && data.detailedBio.size() <= 4000
+        && (!('birthYear' in data) || (data.birthYear is string && data.birthYear.size() <= 32))
+        && (!('deathYear' in data) || (data.deathYear is string && data.deathYear.size() <= 32))
+        && (!('literaryCareer' in data) || (data.literaryCareer is string && data.literaryCareer.size() <= 3000))
+        && (!('achievements' in data) || (data.achievements is string && data.achievements.size() <= 2000))
+        && (!('literaryStyle' in data) || (data.literaryStyle is string && data.literaryStyle.size() <= 1500))
+        && (!('famousWorks' in data) || (data.famousWorks is list && data.famousWorks.size() <= 20 && (data.famousWorks.size() == 0 || data.famousWorks[0] is string)))
+        && (!('portraitUrl' in data) || (data.portraitUrl is string && data.portraitUrl.size() <= 1000))
+        && (!('isPopular' in data) || data.isPopular is bool);
+    }
+
+    function isValidPublisher(data) {
+      return data.keys().hasAll(['id', 'slug', 'name', 'country', 'description'])
+        && data.keys().hasOnly(['id', 'slug', 'name', 'country', 'description', 'foundedYear', 'monogram'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 180
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 120
+        && data.description is string && data.description.size() <= 2000
+        && (!('foundedYear' in data) || (data.foundedYear is string && data.foundedYear.size() <= 16))
+        && (!('monogram' in data) || (data.monogram is string && data.monogram.size() <= 8));
+    }
+
+    function isValidGenre(data) {
+      return data.keys().hasAll(['id', 'slug', 'name', 'description'])
+        && data.keys().hasOnly(['id', 'slug', 'name', 'description', 'imageUrl'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 1000
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000));
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'slug', 'name'])
+        && data.keys().hasOnly(['id', 'slug', 'name', 'description', 'order'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('description' in data) || (data.description is string && data.description.size() <= 600))
+        && (!('order' in data) || data.order is number);
+    }
+
+    function isValidCollection(data) {
+      return data.keys().hasAll(['id', 'slug', 'title', 'bookIds'])
+        && data.keys().hasOnly(['id', 'slug', 'title', 'subtitle', 'bookIds', 'order'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.bookIds is list && data.bookIds.size() <= 50 && (data.bookIds.size() == 0 || data.bookIds[0] is string)
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 400))
+        && (!('order' in data) || data.order is number);
+    }
+
+    function isValidQuote(data) {
+      return data.keys().hasAll(['id', 'text', 'author', 'isActive'])
+        && data.keys().hasOnly(['id', 'text', 'author', 'work', 'isActive'])
+        && isValidId(data.id)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 180
+        && data.isActive is bool
+        && (!('work' in data) || (data.work is string && data.work.size() <= 200));
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['bookOfTheDayId'])
+        && data.keys().hasOnly(['bookOfTheDayId', 'activeQuoteId', 'announcement', 'freeShippingThreshold', 'shippingFee'])
+        && isValidId(data.bookOfTheDayId)
+        && (!('activeQuoteId' in data) || (data.activeQuoteId is string && data.activeQuoteId.size() <= 128))
+        && (!('announcement' in data) || (data.announcement is string && data.announcement.size() <= 300))
+        && (!('freeShippingThreshold' in data) || (data.freeShippingThreshold is number && data.freeShippingThreshold >= 0))
+        && (!('shippingFee' in data) || (data.shippingFee is number && data.shippingFee >= 0));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'city', 'address', 'createdAt'])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 100))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 400))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasAll(['bookId'])
+        && data.keys().hasOnly(['bookId', 'addedAt'])
+        && isValidId(data.bookId)
+        && (!('addedAt' in data) || (data.addedAt is string && data.addedAt.size() <= 64));
+    }
+
+    function isValidCartItem(data) {
+      return data.keys().hasAll(['bookId', 'quantity'])
+        && data.keys().hasOnly(['bookId', 'quantity', 'updatedAt'])
+        && isValidId(data.bookId)
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 99
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['bookId', 'userId', 'userName', 'rating', 'comment'])
+        && data.keys().hasOnly(['id', 'bookId', 'userId', 'userName', 'rating', 'comment', 'createdAt'])
+        && isValidId(data.bookId)
+        && data.userId is string && data.userId == request.auth.uid
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 1500
+        && (!('id' in data) || isValidId(data.id))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'customerName', 'phone', 'email', 'city', 'address', 'paymentMethod', 'status', 'items', 'total'])
+        && data.keys().hasOnly(['id', 'userId', 'customerName', 'phone', 'email', 'city', 'address', 'note', 'paymentMethod', 'status', 'items', 'subtotal', 'shippingFee', 'total', 'createdAt'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 160
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 100
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 500
+        && (!('note' in data) || (data.note is string && data.note.size() <= 800))
+        && data.paymentMethod in ['cash', 'card']
+        && data.status in ['Gözləmədə', 'Təsdiqləndi', 'Hazırlanır', 'Çatdırılmada', 'Tamamlandı', 'Ləğv edildi']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map
+        && data.total is number && data.total >= 0 && data.total <= 100000
+        && (!('subtotal' in data) || (data.subtotal is number && data.subtotal >= 0))
+        && (!('shippingFee' in data) || (data.shippingFee is number && data.shippingFee >= 0))
+        && (!('id' in data) || isValidId(data.id))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidNewsletter(data) {
+      return data.keys().hasAll(['email'])
+        && data.keys().hasOnly(['email', 'subscribedAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && (!('subscribedAt' in data) || (data.subscribedAt is string && data.subscribedAt.size() <= 64));
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    match /books/{bookId} {
+      allow get: if isValidId(bookId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(bookId) && isValidBook(incoming());
+      allow update: if isAdmin() && isValidId(bookId) && isValidBook(incoming());
+      allow delete: if isAdmin() && isValidId(bookId);
+    }
+
+    match /authors/{authorId} {
+      allow get: if isValidId(authorId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(authorId) && isValidAuthor(incoming());
+      allow update: if isAdmin() && isValidId(authorId) && isValidAuthor(incoming());
+      allow delete: if isAdmin() && isValidId(authorId);
+    }
+
+    match /publishers/{publisherId} {
+      allow get: if isValidId(publisherId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(publisherId) && isValidPublisher(incoming());
+      allow update: if isAdmin() && isValidId(publisherId) && isValidPublisher(incoming());
+      allow delete: if isAdmin() && isValidId(publisherId);
+    }
+
+    match /genres/{genreId} {
+      allow get: if isValidId(genreId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(genreId) && isValidGenre(incoming());
+      allow update: if isAdmin() && isValidId(genreId) && isValidGenre(incoming());
+      allow delete: if isAdmin() && isValidId(genreId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /collections/{collectionId} {
+      allow get: if isValidId(collectionId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(collectionId) && isValidCollection(incoming());
+      allow update: if isAdmin() && isValidId(collectionId) && isValidCollection(incoming());
+      allow delete: if isAdmin() && isValidId(collectionId);
+    }
+
+    match /quotes/{quoteId} {
+      allow get: if isValidId(quoteId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(quoteId) && isValidQuote(incoming());
+      allow update: if isAdmin() && isValidId(quoteId) && isValidQuote(incoming());
+      allow delete: if isAdmin() && isValidId(quoteId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && isValidSettings(incoming());
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(reviewId) && isValidReview(incoming()) && exists(/databases/$(database)/documents/books/$(incoming().bookId));
+      allow update: if isVerifiedUser() && isValidId(reviewId) && isValidReview(incoming()) && (isAdmin() || (existing().userId == request.auth.uid && incoming().userId == existing().userId && incoming().bookId == existing().bookId && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment'])));
+      allow delete: if isVerifiedUser() && isValidId(reviewId) && (isAdmin() || existing().userId == request.auth.uid);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming()) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'address']);
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /favorites/{bookId} {
+        allow get: if isValidId(userId) && isValidId(bookId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(bookId) && isOwner(userId) && isValidFavorite(incoming()) && incoming().bookId == bookId;
+        allow delete: if isValidId(userId) && isValidId(bookId) && isOwner(userId);
+      }
+
+      match /cart/{bookId} {
+        allow get: if isValidId(userId) && isValidId(bookId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(bookId) && isOwner(userId) && isValidCartItem(incoming()) && incoming().bookId == bookId;
+        allow update: if isValidId(userId) && isValidId(bookId) && isOwner(userId) && isValidCartItem(incoming()) && incoming().bookId == existing().bookId && incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(bookId) && isOwner(userId);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(orderId) && isValidOrder(incoming()) && incoming().userId == request.auth.uid && incoming().status == 'Gözləmədə';
+      allow update: if isValidId(orderId) && isValidOrder(incoming()) && (
+        (isAdmin() && incoming().userId == existing().userId) ||
+        (isVerifiedUser() && existing().userId == request.auth.uid && existing().status == 'Gözləmədə' && incoming().status == 'Ləğv edildi' && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /newsletter/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && isValidNewsletter(incoming());
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+  }
+}

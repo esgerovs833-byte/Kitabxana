@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "A book listed in the KitabOra catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 180 },
+        "title": { "type": "string", "maxLength": 240 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 180 },
+        "publisherId": { "type": "string", "maxLength": 128 },
+        "publisherName": { "type": "string", "maxLength": 180 },
+        "genreId": { "type": "string", "maxLength": 128 },
+        "genreName": { "type": "string", "maxLength": 120 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 120 },
+        "literatureType": { "type": "string", "enum": ["Azərbaycan ədəbiyyatı", "Dünya ədəbiyyatı"] },
+        "isbn": { "type": "string", "maxLength": 32 },
+        "publicationYear": { "type": "number" },
+        "pages": { "type": "number" },
+        "language": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "price": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "stock": { "type": "number" },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "bindingColor": { "type": "string", "maxLength": 32 },
+        "isNewRelease": { "type": "boolean" },
+        "isBestseller": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "authorId", "authorName", "publisherId", "publisherName", "genreId", "genreName", "literatureType", "isbn", "publicationYear", "pages", "language", "description", "price", "stock"]
+    },
+    "Author": {
+      "title": "Author",
+      "description": "An author profile in KitabOra.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 180 },
+        "fullName": { "type": "string", "maxLength": 180 },
+        "nationality": { "type": "string", "maxLength": 120 },
+        "origin": { "type": "string", "enum": ["azerbaijani", "foreign"] },
+        "era": { "type": "string", "enum": ["classic", "modern"] },
+        "birthYear": { "type": "string", "maxLength": 32 },
+        "deathYear": { "type": "string", "maxLength": 32 },
+        "shortBio": { "type": "string", "maxLength": 600 },
+        "detailedBio": { "type": "string", "maxLength": 4000 },
+        "literaryCareer": { "type": "string", "maxLength": 3000 },
+        "achievements": { "type": "string", "maxLength": 2000 },
+        "literaryStyle": { "type": "string", "maxLength": 1500 },
+        "famousWorks": { "type": "array" },
+        "portraitUrl": { "type": "string", "maxLength": 1000 },
+        "isPopular": { "type": "boolean" }
+      },
+      "required": ["id", "slug", "fullName", "nationality", "origin", "era", "shortBio", "detailedBio"]
+    },
+    "Publisher": {
+      "title": "Publisher",
+      "description": "A publishing house.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "name": { "type": "string", "maxLength": 180 },
+        "country": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "foundedYear": { "type": "string", "maxLength": 16 },
+        "monogram": { "type": "string", "maxLength": 8 }
+      },
+      "required": ["id", "slug", "name", "country", "description"]
+    },
+    "Genre": {
+      "title": "Genre",
+      "description": "A literary genre.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "slug", "name", "description"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A catalog category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "slug", "name"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "A curated literary collection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "bookIds": { "type": "array" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "slug", "title", "bookIds"]
+    },
+    "LiteraryQuote": {
+      "title": "LiteraryQuote",
+      "description": "A verified literary quotation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "author": { "type": "string", "maxLength": 180 },
+        "work": { "type": "string", "maxLength": 200 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "text", "author", "isActive"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Storefront configuration including Book of the Day.",
+      "type": "object",
+      "properties": {
+        "bookOfTheDayId": { "type": "string", "maxLength": 128 },
+        "activeQuoteId": { "type": "string", "maxLength": 128 },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "freeShippingThreshold": { "type": "number" },
+        "shippingFee": { "type": "number" }
+      },
+      "required": ["bookOfTheDayId"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "A user's favorited book reference.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "maxLength": 128 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "A book item in the user's shopping basket.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "quantity"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A customer book review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "bookId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "userId", "userName", "rating", "comment"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer book order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 500 },
+        "note": { "type": "string", "maxLength": 800 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card"] },
+        "status": { "type": "string", "enum": ["Gözləmədə", "Təsdiqləndi", "Hazırlanır", "Çatdırılmada", "Tamamlandı", "Ləğv edildi"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "shippingFee": { "type": "number" },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "phone", "email", "city", "address", "paymentMethod", "status", "items", "total"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Public catalog books; admin-only writes."
+    },
+    "/authors/{authorId}": {
+      "schema": { "$ref": "#/entities/Author" },
+      "description": "Public author profiles; admin-only writes."
+    },
+    "/publishers/{publisherId}": {
+      "schema": { "$ref": "#/entities/Publisher" },
+      "description": "Public publisher profiles; admin-only writes."
+    },
+    "/genres/{genreId}": {
+      "schema": { "$ref": "#/entities/Genre" },
+      "description": "Public literary genres; admin-only writes."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Public bookstore categories; admin-only writes."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Curated book collections; admin-only writes."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/LiteraryQuote" },
+      "description": "Verified literary quotations; admin-only writes."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Storefront configuration; admin-only writes."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Book reviews; public read, authenticated author create/edit/delete."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles; owner and admin read/write only."
+    },
+    "/users/{userId}/favorites/{bookId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "User favorites subcollection; owner read/write only."
+    },
+    "/users/{userId}/cart/{bookId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User shopping basket subcollection; owner read/write only."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders; owner read/create, admin read/update."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter email subscribers; create-only public, admin read/delete."
+    }
+  }
+}
